@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recursos Hora de Fuerza</title>
+<meta name="description" content="Guiones de llamada, mensajes y manejo de objeciones para agendar citas de asesoría.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230F1F3D'/><circle cx='32' cy='27' r='14' fill='%23FFC531'/><path d='M25 28q7 7 14 0' stroke='%230F1F3D' stroke-width='3' fill='none' stroke-linecap='round'/><rect x='25' y='43' width='14' height='8' rx='3' fill='%23FFC531'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de trabajo para asesores, clara y con energía.
+   IDEA: un tablero de guiones listo para la Hora de Fuerza.
+   COLOR: azul marino y amarillo foco de Sistemas de Venta Efectiva.
+   TYPE: Archivo para títulos, Source Sans 3 para leer guiones.
+   LAYOUT: encabezado con buscador, enfoques, personalización, pestañas y tarjetas. */
+:root{
+  --navy:#0F1F3D; --navy2:#1A2E55; --navy3:#2B4373; --sol:#FFC531; --sol2:#FFE08A; --sol-soft:#FFF6D9; --sol-ink:#7A5600;
+  --bg:#F4F5F8; --card:#fff; --line:#DDE2EA; --ink:#13213C; --muted:#5A6780; --ok:#1F7A4D; --ok-soft:#E3F4EA; --bad:#B4321F; --bad-soft:#FBE7E3;
+  --c-completa:#2457C5; --c-express:#0F8A6A; --c-envivo:#C2410C; --c-general:#5A6780;
+  --t:"Archivo",system-ui,sans-serif; --b:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--b);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--t);margin:0;line-height:1.12}
+a{color:var(--c-completa)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.oculto{display:none!important}
+:focus-visible{outline:3px solid var(--c-completa);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:40px;font-family:sans-serif">Cargando recursos…</p></div>
+
+<style>
+/* encabezado */
+.top{background:var(--navy);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:16px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:12px;flex:1 1 300px}
+.marca img,.marca svg{width:46px;height:46px;flex:none;border-radius:12px}
+.marca b{display:block;font-family:var(--t);font-size:20px;font-weight:800;letter-spacing:-.01em}
+.marca small{display:block;color:#AEBCD6;font-size:14px}
+.buscar{flex:1 1 320px;position:relative}
+.buscar input{width:100%;padding:12px 16px 12px 42px;border-radius:12px;border:0;background:#fff;color:var(--ink);font-size:16px}
+.buscar svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.hero{background:linear-gradient(180deg,var(--navy) 0,var(--navy) 60%,var(--bg) 60%)}
+.hero .wrap{padding-top:8px;padding-bottom:6px}
+.hero h1{color:#fff;font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.02em}
+.hero p.sub{color:#C9D4E8;margin:6px 0 18px;max-width:70ch}
+/* enfoques */
+.enfoques{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-bottom:6px}
+.enf{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 18px rgba(15,31,61,.08);transition:border-color .15s,transform .15s}
+.enf:hover{transform:translateY(-2px)}
+.enf.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent),0 6px 18px rgba(15,31,61,.08)}
+.enf .fila{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.enf b{font-family:var(--t);font-size:17px;font-weight:800;color:var(--c)}
+.enf .nivel{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--c) 12%,white);color:var(--c);white-space:nowrap}
+.enf .dur{font-size:13px;color:var(--muted);font-weight:600}
+.enf p{margin:0;font-size:14.5px;color:var(--muted);line-height:1.4}
+.enf .n{font-size:13px;color:var(--muted)}
+</style>
+
+<style>
+/* personalización y pestañas */
+.perso{background:#fff;border:1px solid var(--line);border-radius:14px;margin:18px 0 0}
+.perso summary{cursor:pointer;padding:12px 16px;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:center;list-style:none}
+.perso summary::-webkit-details-marker{display:none}
+.perso summary span{font-weight:400;color:var(--muted);font-size:14px}
+.perso .campos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:0 16px 14px}
+.campo{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+.campo input,.campo select,.campo textarea{font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:400;color:var(--ink)}
+.barra-cat{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:20px 0 12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tab{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.tab span{color:var(--muted);font-weight:600;margin-left:4px}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tab.on span{color:var(--sol)}
+.acc{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--navy3)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.sol{background:var(--sol);border-color:var(--sol);color:var(--navy)}
+.btn.peligro{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,white)}
+.btn.sm{min-height:34px;padding:5px 11px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.resumen{color:var(--muted);font-size:14px;margin:0 0 10px}
+</style>
+
+<style>
+/* tarjetas de recurso */
+.lista{display:grid;gap:10px;padding-bottom:40px}
+.grupo{font-family:var(--t);font-size:15px;font-weight:800;color:var(--muted);margin:14px 0 2px;letter-spacing:.01em}
+.rec{background:#fff;border:1px solid var(--line);border-radius:14px;border-left:5px solid var(--c);overflow:hidden}
+.rec>button.cab{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;width:100%;padding:14px 16px;cursor:pointer}
+.rec>button.cab:focus-visible{outline:3px solid var(--c-completa);outline-offset:-3px}
+.rec .ico{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,white);color:var(--c);font-size:17px}
+.rec .tt{flex:1}
+.rec h3{font-size:18px;font-weight:700;font-family:var(--b);line-height:1.3}
+.rec .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.chip{font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:#EEF1F6;color:var(--muted);white-space:nowrap}
+.chip.enf-c{background:color-mix(in srgb,var(--c) 12%,white);color:var(--c)}
+.rec .flecha{flex:none;color:var(--muted);transition:transform .15s;margin-top:6px}
+.rec.abierto .flecha{transform:rotate(180deg)}
+.rec .previa{color:var(--muted);font-size:15px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.rec.abierto .previa{display:none}
+.rec .cuerpo{display:none;padding:0 16px 16px 64px}
+.rec.abierto .cuerpo{display:block}
+.texto{white-space:pre-wrap;font-size:17px;line-height:1.6;background:#FAFBFD;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.texto b{font-weight:700;color:var(--navy)}
+mark{background:none;color:inherit;padding:0 2px;border-radius:4px}
+mark.ok{background:var(--ok-soft);color:var(--ok);font-weight:700}
+mark.falta{background:var(--sol-soft);color:var(--sol-ink);font-weight:700}
+.rec .acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.vacio{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--muted)}
+.pie{border-top:1px solid var(--line);margin-top:20px}
+.pie .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:18px;padding-bottom:28px;color:var(--muted);font-size:14px}
+.pie button{all:unset;cursor:pointer;color:var(--muted);text-decoration:underline;font-size:14px}
+</style>
+
+<style>
+/* administrador, ventanas y avisos */
+.adminbar{position:sticky;top:0;z-index:20;background:var(--sol);color:var(--navy)}
+.adminbar .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.adminbar b{font-family:var(--t);font-weight:800}
+.adminbar .pend{font-weight:700}
+.adminbar .acc .btn{border-color:var(--navy)}
+.velo{position:fixed;inset:0;background:rgba(15,31,61,.55);display:grid;place-items:center;padding:16px;z-index:50}
+.modal{background:#fff;border-radius:16px;width:min(720px,100%);max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.modal header{padding:18px 20px 6px;display:flex;justify-content:space-between;gap:10px;align-items:start}
+.modal header h2{font-size:22px}
+.modal .cont{padding:8px 20px 20px;display:grid;gap:12px}
+.modal .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal textarea{min-height:300px;font-family:var(--b);line-height:1.5;resize:vertical}
+.modal .pie-m{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:0 20px 20px}
+.nota{font-size:14px;color:var(--muted);margin:0}
+.caja{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.caja h3{font-size:16px;font-family:var(--b)}
+.err{color:var(--bad);font-weight:700;font-size:14px;margin:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+.x{all:unset;cursor:pointer;font-size:24px;line-height:1;color:var(--muted);padding:2px 6px}
+@media (max-width:900px){.enfoques{grid-template-columns:repeat(2,minmax(0,1fr))}.perso .campos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){
+  body{font-size:16px}
+  .rec .cuerpo{padding:0 12px 14px}
+  .rec>button.cab{padding:12px}
+  .enf p{display:none}
+  .modal .grid2{grid-template-columns:1fr}
+  .texto{font-size:16px;padding:12px}
+}
+@media print{
+  .top,.hero .enfoques,.perso,.barra-cat,.pie,.adminbar,.acciones,.flecha{display:none!important}
+  .hero{background:none}.hero h1{color:#000}.hero p.sub{color:#333}
+  body{background:#fff}
+  .rec{break-inside:avoid;border-color:#bbb}.rec .cuerpo{display:block!important;padding-left:16px}.rec .previa{display:none}
+  .texto{background:#fff}
+}
+</style>
+
+<script id="datos-recursos" type="application/json">{"version": 1, "publicado": "2026-12-11T00:00:00Z", "sitio": {"nombre": "Recursos Hora de Fuerza", "subtitulo": "Guiones de llamada, mensajes y respuestas a objeciones para agendar más citas: asesoría completa, diagnóstico express y ejercicio financiero en vivo.", "marca": "Sistemas de Venta Efectiva", "autor": "", "contacto": "Informes: 442 573 5373", "empresa_default": "", "logo": ""}, "admin": {"salt": "", "hash": ""}, "github": {"owner": "svefectiva", "repo": "recursos-hora-de-fuerza", "branch": "main", "path": "index.html"}, "recursos": [{"categoria": "llamada", "titulo": "Llamada a un referido", "etiquetas": "Referidos, Cita inicial", "orden": 10, "contenido": "Objetivo: agendar la cita inicial. Por teléfono no se vende el seguro, se vende la cita.\n\n1. Saludo y permiso\n«Buenas tardes, ¿hablo con [Nombre]? Mucho gusto, soy [Tu nombre], asesor de [Empresa]. ¿Le agarro en un buen momento? Serán dos minutos.»\n\n2. Quién te recomendó\n«[Referidor] me compartió sus datos. Trabajamos juntos en su plan de protección y le pareció que a usted también le podría servir una asesoría como la que tuvo.»\n\n3. Qué ofreces (en una frase)\n«Hago una revisión rápida de cómo está protegido su ingreso, su salud y su retiro. Es sin costo, dura unos 30 minutos y al final usted decide si hay algo que valga la pena hacer.»\n\n4. Cierra con dos opciones\n«¿Qué le queda mejor, el martes a las 6 de la tarde o el jueves a la 1? Puede ser en persona o por videollamada.»\n\n5. Confirma\n«Perfecto. Le mando un mensaje por WhatsApp con el día, la hora y mis datos. Gracias, [Nombre], nos vemos el [día].»", "enfoque": "completa", "id": "bc0c501fd", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "llamada", "titulo": "Llamada a mercado natural (conocidos)", "etiquetas": "Mercado natural, Cita inicial", "orden": 20, "contenido": "Objetivo: que tu conocido acepte escucharte como asesor, no como amigo que vende.\n\n«¡Hola, [Nombre]! Habla [Tu nombre]. ¿Cómo has estado? … Oye, te llamo por algo de trabajo, ¿tienes un minuto?\n\nComo sabes, estoy en [Empresa]. Parte de mi trabajo es hacer revisiones financieras a personas que conozco y en quienes confío, y quiero empezar contigo.\n\nNo es para venderte nada en la llamada. Te pido 30 minutos para mostrarte cómo trabajo; si algo te sirve, bien, y si no, me ayudas diciéndome qué te pareció.\n\n¿Te late el miércoles en la tarde o prefieres el sábado en la mañana?»\n\nConsejo: si te dice «claro, pero no me vendas», respóndele «trato hecho: tú me dices al final si quieres que sigamos».", "enfoque": "completa", "id": "b6dc80c53", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "llamada", "titulo": "Llamada en frío (base de datos o redes)", "etiquetas": "Frío, Cita inicial", "orden": 30, "contenido": "Objetivo: pasar el filtro de los primeros 10 segundos con una razón clara.\n\n«Buenas tardes, ¿[Nombre]? Soy [Tu nombre], de [Empresa], aquí en [Región]. Le llamo porque estamos haciendo revisiones sin costo para [profesionistas / dueños de negocio / familias con hijos pequeños] de la zona.\n\nLa pregunta es sencilla: si mañana usted no pudiera trabajar por una enfermedad o un accidente, ¿su familia sabría exactamente con qué cuenta?\n\n(Escucha. No interrumpas.)\n\nEso es justo lo que revisamos en 30 minutos. ¿Le queda mejor esta semana o la próxima?»\n\nSi dice que no: «Entiendo. ¿Le puedo mandar un mensaje por WhatsApp con mis datos por si más adelante le sirve?» Registra el resultado y sigue con el siguiente.", "enfoque": "completa", "id": "b7720f92f", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "llamada", "titulo": "Llamada para agendar la cita de cierre", "etiquetas": "Cita de cierre, Propuesta", "orden": 40, "contenido": "Objetivo: fijar la presentación de la propuesta con todos los que deciden.\n\n«Hola, [Nombre], habla [Tu nombre]. Ya tengo lista la propuesta que platicamos, armada con lo que me dijo sobre [su familia / su retiro / sus gastos médicos].\n\nMe gustaría presentársela en persona o por videollamada; son unos 40 minutos y le explico cada punto con calma.\n\nComo es una decisión importante, ¿quién más debería estar? … Perfecto, que esté [su esposa / su socio] para que resolvamos dudas de una vez.\n\n¿Les queda mejor el jueves a las 7 o el sábado a las 11?»\n\nAntes de colgar: confirma que tendrán a la mano lo que te falte (póliza actual, estado de cuenta de la afore, etc.).", "enfoque": "completa", "id": "bd5bd0b8a", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "llamada", "titulo": "Retomar a un prospecto que pidió que le llamaras después", "etiquetas": "Seguimiento", "orden": 50, "contenido": "«Hola, [Nombre], habla [Tu nombre] de [Empresa]. Hace unas semanas me pidió que le buscara por estas fechas para ver lo de [su seguro de gastos médicos / su plan de retiro], y aquí estoy, cumpliendo.\n\n¿Cómo va todo? … Qué bueno. Me gustaría retomar donde nos quedamos. ¿Le funciona el martes a las 6 o el viernes a mediodía?»\n\nSi vuelve a posponer: pide una fecha concreta y agéndala en ese momento. «¿Qué día exacto le busco? Lo anoto ahorita.»", "enfoque": "general", "id": "b7c310a02", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "llamada", "titulo": "Confirmación de cita (un día antes)", "etiquetas": "Confirmación", "orden": 60, "contenido": "«Hola, [Nombre], buenas tardes. Le llamo para confirmar nuestra cita de mañana a las [hora] en [lugar / videollamada].\n\n¿Sigue en pie? … Perfecto. Si puede, tenga a la mano [su póliza actual / estado de cuenta de la afore]; así aprovechamos mejor el tiempo.\n\nNos vemos mañana. ¡Que tenga buena tarde!»\n\nSi necesita cambiarla: reagenda en la misma llamada con dos opciones concretas.", "enfoque": "general", "id": "bfa002e1e", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "llamada", "titulo": "Mensaje de voz cuando no contesta", "etiquetas": "Sin respuesta", "orden": 70, "contenido": "Máximo 20 segundos:\n\n«Hola, [Nombre], soy [Tu nombre], de [Empresa]. [Referidor] me pidió que le buscara. Le marco para platicar algo breve; le dejo mis datos por WhatsApp para que me diga a qué hora le queda mejor. ¡Gracias!»\n\nDespués, manda de inmediato el mensaje «Después de una llamada sin respuesta».", "enfoque": "general", "id": "bbf283688", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "titulo": "Primer contacto con un referido", "etiquetas": "WhatsApp, Referidos", "orden": 10, "contenido": "Hola, [Nombre], buen día. Soy [Tu nombre], asesor de [Empresa]. 👋\n\n[Referidor] me compartió tu contacto; trabajamos juntos en su plan de protección y pensó que te podría servir una asesoría similar.\n\nEs una revisión sin costo de unos 30 minutos, en persona o por videollamada. ¿Te queda mejor esta semana o la próxima?", "enfoque": "completa", "id": "ba4fa6862", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "titulo": "Primer contacto con un conocido", "etiquetas": "WhatsApp, Mercado natural", "orden": 20, "contenido": "¡Hola, [Nombre]! ¿Cómo estás? 😊\n\nTe escribo por algo de trabajo: como sabes, estoy en [Empresa] y estoy haciendo revisiones financieras a gente cercana. Me encantaría empezar contigo.\n\nSon 30 minutos, sin compromiso, y me ayudas mucho con tu opinión. ¿Te late tomar un café esta semana?", "enfoque": "completa", "id": "b17cf5153", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "titulo": "Después de una llamada sin respuesta", "etiquetas": "WhatsApp, Sin respuesta", "orden": 30, "contenido": "Hola, [Nombre], te acabo de marcar. Soy [Tu nombre], de [Empresa].\n\nTe busco de parte de [Referidor] para platicar algo breve. ¿A qué hora te puedo llamar hoy o mañana? Si prefieres, respóndeme por aquí.", "enfoque": "general", "id": "ba2c45451", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "titulo": "Confirmación de cita agendada", "etiquetas": "WhatsApp, Confirmación", "orden": 40, "contenido": "¡Listo, [Nombre]! Queda agendada nuestra cita:\n\n📅 [día]\n🕕 [hora]\n📍 [lugar o enlace de videollamada]\n\nSoy [Tu nombre], de [Empresa]. Si surge algo, escríbeme por aquí y la movemos. ¡Nos vemos!", "enfoque": "general", "id": "bd1e38147", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "titulo": "Recordatorio el día de la cita", "etiquetas": "WhatsApp, Confirmación", "orden": 50, "contenido": "Buen día, [Nombre]. Te recuerdo nuestra cita de hoy a las [hora]. 🙌\n\nSi tienes a la mano tu póliza actual o tu estado de cuenta de la afore, tráelo; nos ayuda a aprovechar mejor el tiempo. ¡Nos vemos al rato!", "enfoque": "general", "id": "b22682397", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "titulo": "Propuesta lista para presentar", "etiquetas": "WhatsApp, Cita de cierre", "orden": 60, "contenido": "Hola, [Nombre]. Ya tengo lista tu propuesta, armada con lo que me platicaste en nuestra reunión. 📋\n\nPrefiero explicártela en persona o por videollamada para resolver tus dudas punto por punto (unos 40 minutos). ¿Te acomoda el [día] a las [hora] o el [día] a las [hora]?\n\nSi alguien más participa en la decisión, invítalo para que la vean juntos.", "enfoque": "general", "id": "b0e8b4a22", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "titulo": "Seguimiento a quien no responde (último intento)", "etiquetas": "WhatsApp, Seguimiento", "orden": 70, "contenido": "Hola, [Nombre]. Te he buscado un par de veces y no quiero ser insistente. 🙂\n\nSupongo que por ahora no es buen momento, así que dejaré de escribirte. Si más adelante quieres retomar la revisión, aquí tienes mi contacto.\n\n¡Que te vaya muy bien!\n\n(Este mensaje suele recibir respuesta. Si no contesta, márcalo como «No interesado» y sigue adelante.)", "enfoque": "general", "id": "bd5226d90", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "titulo": "Pedir referidos después de la cita", "etiquetas": "WhatsApp, Referidos", "orden": 80, "contenido": "[Nombre], gracias por tu tiempo hoy. Me dio mucho gusto platicar contigo. 🙏\n\nMi trabajo crece gracias a recomendaciones. ¿Quiénes son 3 personas que aprecias y a quienes les podría servir una revisión como la que hicimos? Solo necesito nombre y teléfono; yo me presento de tu parte con mucho respeto.", "enfoque": "general", "id": "bd086c9c8", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "titulo": "Contacto por redes sociales (mensaje directo)", "etiquetas": "Redes sociales", "orden": 90, "contenido": "Hola, [Nombre], ¿qué tal? Vi que [comentaste la publicación sobre retiro / tenemos amigos en común con (persona)] y quise saludarte.\n\nSoy [Tu nombre], asesor en [Empresa]. Ayudo a familias y profesionistas de [Región] a ordenar su protección y su retiro.\n\nSin compromiso: si te interesa una revisión de 30 minutos, dime y te comparto horarios. 🙂", "enfoque": "general", "id": "bef1f13f8", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "titulo": "«No tengo dinero» o «No me alcanza»", "etiquetas": "Precio", "orden": 10, "contenido": "Qué hay detrás: miedo a un gasto nuevo o creer que se le va a vender en la llamada.\n\nRespuesta:\n«Le entiendo perfecto, [Nombre], y justo por eso vale la pena la cita. No le voy a pedir que compre nada; primero revisamos cómo está hoy y, si hay algo que hacer, lo ajustamos a lo que usted pueda. Muchas personas descubren que protegerse cuesta menos de lo que pensaban.»\n\nCierre: «¿Le parece bien el martes o el jueves?»", "enfoque": "general", "id": "b348679da", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "titulo": "«Ya tengo seguro» o «Tengo el del trabajo»", "etiquetas": "Competencia, Prestaciones", "orden": 20, "contenido": "Qué hay detrás: cree que ya está cubierto y no ve la diferencia.\n\nRespuesta:\n«¡Qué bueno, eso habla bien de usted! Una pregunta: ¿sabe cuánto cubre y qué pasa con ese seguro si cambia de trabajo? Muchas veces el del trabajo se acaba cuando termina la relación laboral o la suma no alcanza para lo que la familia necesita. En la cita revisamos lo que ya tiene; si está bien cubierto, se lo digo con toda honestidad.»\n\nCierre: «Tenga a la mano su póliza. ¿Nos vemos el miércoles?»", "enfoque": "general", "id": "b09065835", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "titulo": "«Mándame la información por WhatsApp»", "etiquetas": "Evasión", "orden": 30, "contenido": "Qué hay detrás: una forma amable de terminar la llamada.\n\nRespuesta:\n«Con gusto, [Nombre]. Solo que no tengo un folleto que le sirva, porque cada plan se arma según la edad, la familia y las metas de cada persona. Si le mando algo general, no le va a decir mucho. Mejor le pido 30 minutos, lo armamos a su medida y después le dejo todo por escrito.»\n\nCierre: «¿Le funciona más en persona o por videollamada?»", "enfoque": "general", "id": "b535999b3", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "titulo": "«Déjame pensarlo»", "etiquetas": "Indecisión, Cierre", "orden": 40, "contenido": "Qué hay detrás: una duda que no ha dicho en voz alta.\n\nRespuesta:\n«Claro, es una decisión importante y está bien pensarla. Para ayudarle a decidir, ¿qué es lo que le gustaría pensar? ¿Es el monto, la cobertura o algo más?»\n\n(Escucha y resuelve esa duda concreta.)\n\nSi sigue sin decidir: «Hagamos algo: le busco el [día] a las [hora] y me dice qué decidió. ¿Le parece?» Agenda la fecha en el momento.", "enfoque": "general", "id": "b510563d9", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "titulo": "«No me interesa»", "etiquetas": "Rechazo", "orden": 50, "contenido": "Qué hay detrás: aún no ve por qué le serviría.\n\nRespuesta:\n«Le entiendo, [Nombre]; casi nadie despierta con ganas de hablar de seguros. Solo una pregunta antes de despedirme: si mañana no pudiera generar ingresos, ¿cuánto tiempo podría su familia mantener su nivel de vida?»\n\n(Silencio. Deja que responda.)\n\n«Eso es lo que revisamos en la cita. Son 30 minutos y usted decide si le sirve.»\n\nSi insiste en que no: agradece, pide permiso para dejarle tus datos y anótalo como «No interesado».", "enfoque": "general", "id": "b771288e1", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "titulo": "«No tengo tiempo» o «Estoy muy ocupado»", "etiquetas": "Tiempo", "orden": 60, "contenido": "Respuesta:\n«Precisamente por eso le propongo algo breve: 30 minutos por videollamada, a la hora que usted diga, incluso temprano o en la noche. ¿Le funciona más a las 8 de la mañana o a las 7 de la noche?»\n\nSi está ocupado en ese momento: «¿Le marco hoy a las 6 o mañana a las 10?» Anota la hora exacta en tu registro y cúmplela.", "enfoque": "general", "id": "b2f59ee54", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "titulo": "«Lo tengo que platicar con mi esposa o esposo»", "etiquetas": "Decisión compartida", "orden": 70, "contenido": "Respuesta:\n«¡Me parece perfecto! Es una decisión que conviene tomar en pareja. ¿Qué le parece si nos vemos los tres? Así escuchan lo mismo y resuelven sus dudas juntos. ¿Cuándo pueden los dos, entre semana en la noche o el sábado?»\n\nPara la cita de cierre, confirma siempre que estén todos los que deciden.", "enfoque": "general", "id": "bf75797bb", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "titulo": "«Los seguros no pagan» o «No confío en las aseguradoras»", "etiquetas": "Confianza", "orden": 80, "contenido": "Qué hay detrás: una mala experiencia propia o de alguien cercano.\n\nRespuesta:\n«Gracias por decírmelo con confianza. ¿Le pasó a usted o a alguien cercano? … Lo que suele ocurrir es que nadie explicó bien qué cubría la póliza. Por eso trabajo así: le explico con claridad qué cubre y qué no, y estoy con usted si algún día necesita usarla. Trabajo con aseguradoras sólidas y con trayectoria en México, y en [Empresa] acompañamos a nuestros clientes también cuando necesitan usar su póliza.»\n\nCierre: «Deme la oportunidad de mostrárselo en 30 minutos.»", "enfoque": "general", "id": "b988370ba", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "titulo": "«Estoy joven y sano, no lo necesito»", "etiquetas": "Vida, Gastos médicos", "orden": 90, "contenido": "Respuesta:\n«Justo por eso es el mejor momento. Hoy, joven y sano, es cuando la protección cuesta menos y cuando le aceptan sin condiciones. Esperar a necesitarla suele salir más caro o ya no es posible.»\n\nPara retiro: «Y si pensamos en su retiro, cada año que empieza antes le da más tiempo al dinero para crecer.»\n\nCierre: «¿Revisamos los números juntos el jueves?»", "enfoque": "general", "id": "b88b35855", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "titulo": "«¿Cuánto cuesta?» (por teléfono)", "etiquetas": "Precio", "orden": 100, "contenido": "Qué hay detrás: interés real. No des precio por teléfono.\n\nRespuesta:\n«Qué buena pregunta, y se la voy a contestar con precisión. El costo depende de su edad, de lo que quiera proteger y de la suma que elija; hay planes desde montos muy accesibles. En la cita le muestro dos o tres opciones con números exactos para que usted escoja.»\n\nCierre: «¿Le queda el martes a las 6?»", "enfoque": "general", "id": "befac251e", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "titulo": "«Ya tengo un agente» o «Mi compadre vende seguros»", "etiquetas": "Competencia", "orden": 110, "contenido": "Respuesta:\n«¡Qué bueno que tiene quien lo atienda! No le pido que lo cambie. Le ofrezco una segunda opinión sin costo: revisamos lo que tiene y, si está bien, se lo confirmo. Si encontramos algo que mejorar, usted decide con quién hacerlo.»\n\nCierre: «¿Le parece si lo revisamos el jueves?»", "enfoque": "general", "id": "b32aacb75", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "titulo": "«Búscame el próximo mes»", "etiquetas": "Posponer", "orden": 120, "contenido": "Respuesta:\n«Claro, con gusto. Para no olvidarlo, ¿qué día del próximo mes le queda bien? … Perfecto, ¿el [día] a las [hora]? Lo agendo desde ahorita y un día antes le confirmo por WhatsApp.»\n\nAnótalo en tu registro de prospección con la fecha exacta y márcale ese día.", "enfoque": "general", "id": "bb39bdb50", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "titulo": "«Prefiero ahorrar o invertir por mi cuenta»", "etiquetas": "PPR, Retiro", "orden": 130, "contenido": "Respuesta:\n«Me parece muy bien que ya ahorre; eso lo pone adelante de la mayoría. Lo que le propongo revisar es si ese ahorro le está dando todo lo que podría: un plan personal de retiro puede tener beneficio fiscal y, además, protege lo que va a juntar si algo le pasa en el camino. En la cita comparamos lado a lado con lo que ya hace.»\n\nCierre: «¿Lo comparamos el miércoles?»", "enfoque": "general", "id": "b09f9aee3", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "tip", "titulo": "La estructura de toda llamada para agendar", "etiquetas": "Método", "orden": 10, "contenido": "1. Saludo y permiso: nombre, agencia y «¿le agarro en buen momento?».\n2. Motivo: quién te recomendó o por qué le llamas a él.\n3. Beneficio en una frase: qué gana con la cita (no qué producto vendes).\n4. Cierre con dos opciones de día y hora.\n5. Confirmación por WhatsApp inmediatamente después.\n\nRecuerda: por teléfono vendes la cita, no el seguro. Si te piden detalles, la respuesta es «eso lo vemos en la cita, a su medida».", "enfoque": "general", "id": "bdbd73093", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "tip", "titulo": "Bloques de prospección", "etiquetas": "Hábitos", "orden": 20, "contenido": "• Aparta dos bloques fijos de una hora al día solo para llamar. Pon el teléfono en modo no molestar para todo lo demás.\n• Prepara tu lista antes del bloque: nombres, teléfonos y el guion abierto en esta biblioteca.\n• Registra el resultado de cada contacto al terminar cada llamada, no al final del día.\n• Los mejores horarios suelen ser de 9 a 11 de la mañana y de 5 a 7 de la tarde; mide cuáles te funcionan mejor a ti.", "enfoque": "general", "id": "b9d0be1b7", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "tip", "titulo": "Conoce tus números", "etiquetas": "Método, Metas", "orden": 30, "contenido": "Tu efectividad (el % de contactos que terminan en cita) te dice cuántos contactos necesitas cada semana.\n\nEjemplo: si 1 de cada 4 contactos termina en cita (25%), para lograr 10 citas iniciales necesitas unos 40 contactos hechos. Para llegar a 15, unos 60.\n\nRevisa tu efectividad cada semana y ajusta tu lista de la Hora de Fuerza a ese número. Mejorar tu guion sube tu efectividad; hacer más contactos sube tus citas.", "enfoque": "general", "id": "b2bfcb7c6", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "tip", "titulo": "Cómo pedir referidos sin incomodar", "etiquetas": "Referidos", "orden": 40, "contenido": "• Pide referidos en cada cita, también cuando el prospecto no compra.\n• Sé específico: «¿Quiénes son 3 personas de tu trabajo que tengan hijos pequeños?» funciona mejor que «¿conoces a alguien?».\n• Pide permiso para decir quién te recomendó.\n• Anota a cada referido en tu registro de prospección el mismo día.\n• Agradece al referidor y cuéntale cuando tengas la cita con su recomendado.", "enfoque": "general", "id": "bc7a84db2", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "llamada", "enfoque": "completa", "titulo": "Revisión anual con un cliente actual", "etiquetas": "Clientes, Revisión anual", "orden": 45, "contenido": "Objetivo: convertir el aniversario de la póliza en una asesoría completa.\n\n«Hola, [Nombre], habla [Tu nombre], de [Empresa]. Le llamo porque se acerca el aniversario de su póliza, y con cada cliente reviso si su plan sigue al día con su vida.\n\nEn un año pasan muchas cosas: cambios de trabajo, hijos, deudas o metas nuevas. ¿Ha cambiado algo en su familia o en su trabajo?\n\n(Escucha y anota.)\n\nLe propongo una revisión de 30 a 45 minutos. Vemos lo que ya tiene y lo que haría falta en protección, ahorro y gastos médicos. ¿Le queda mejor el martes a las 6 o el jueves a la 1?»\n\nConsejo: lleva su póliza impresa y tres preguntas sobre sus metas. Un cliente bien atendido es tu mejor fuente de referidos.", "id": "bf165dd5c", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "llamada", "enfoque": "completa", "titulo": "Llamada a un dueño de negocio", "etiquetas": "Empresarios, Patrimonio", "orden": 46, "contenido": "Objetivo: agendar una asesoría para proteger a la persona y a su negocio.\n\n«Buenas tardes, ¿[Nombre]? Soy [Tu nombre], de [Empresa]. Trabajo con dueños de negocio de [Región] en un tema que casi nadie revisa: qué pasa con el negocio y con la familia si el dueño falta o se enferma.\n\nLe hago dos preguntas rápidas. Si usted no pudiera estar en el negocio tres meses, ¿quién lo sacaría adelante? ¿Y el patrimonio de su familia está separado del de la empresa?\n\n(Escucha. No interrumpas.)\n\nEso revisamos en una asesoría de 45 minutos: su protección personal, la de su negocio y su retiro. ¿Prefiere en su oficina o por videollamada, el martes o el jueves?»", "id": "bc4c0deff", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "enfoque": "completa", "titulo": "Invitación a la asesoría por WhatsApp", "etiquetas": "WhatsApp, Cita inicial", "orden": 15, "contenido": "Hola, [Nombre]. Soy [Tu nombre], de [Empresa]. 👋\n\nEstoy haciendo asesorías financieras sin costo, de 30 a 45 minutos. Revisamos cuatro cosas:\n• Cómo está protegido tu ingreso\n• Tus gastos médicos\n• Tu ahorro\n• Tu retiro\n\nAl final te llevas un resumen claro de lo que está bien y lo que conviene ajustar, sin compromiso.\n\n¿Te acomoda el [día] a las [hora] o el [día] a las [hora]?", "id": "b9dbbeafe", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "enfoque": "completa", "titulo": "Nota de voz para invitar a la asesoría", "etiquetas": "WhatsApp, Audio, Referidos", "orden": 16, "contenido": "Graba una nota de voz de 30 segundos como máximo, con tono natural, como si hablaras con un conocido.\n\n«Hola, [Nombre], soy [Tu nombre], de [Empresa]. Te mando este audio porque [Referidor] me habló muy bien de ti y me pidió que te buscara.\n\nHago asesorías financieras para ordenar la protección, el ahorro y el retiro de las familias. Son 30 a 45 minutos y al final tú decides si algo te sirve.\n\nAbajo te dejo dos horarios; elige el que te acomode. ¡Saludos!»\n\nJusto después del audio, escribe los dos horarios en texto. Un audio corto con tu voz genera más confianza que un mensaje largo.", "id": "bdf6733d4", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "enfoque": "completa", "titulo": "«¿45 minutos? Es mucho tiempo»", "etiquetas": "Tiempo, Puente al express", "orden": 140, "contenido": "Qué hay detrás: interés, pero miedo a perder la tarde.\n\nRespuesta:\n«Tiene razón, su tiempo vale. Le propongo dos caminos. La asesoría completa, de 45 minutos, donde salimos con un plan. O un diagnóstico express de 15 minutos para que vea si vale la pena profundizar. ¿Cuál le acomoda más?»\n\nSi elige el express, cambia al guion «Diagnóstico express». Un «sí» pequeño hoy abre la puerta a la asesoría completa.", "id": "bafe6ce95", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "guia", "enfoque": "completa", "titulo": "Cómo preparar y conducir la asesoría completa", "etiquetas": "Método, Cita inicial", "orden": 10, "contenido": "Antes de la cita\n• Confirma un día antes por WhatsApp.\n• Pide lo que tenga a la mano: póliza actual, estado de cuenta de la afore y, si quiere, un recibo de nómina.\n• Pregunta quién más decide y que esté presente.\n\nDurante la cita (30 a 45 minutos)\n1. Rompehielo y agenda (5 min): «Hoy vamos a ver cómo está y qué le preocupa. Al final le digo qué encontré.»\n2. Situación actual (10 min): familia, dependientes, ingreso, gastos fijos y deudas.\n3. Metas y preocupaciones (10 min): educación, casa, retiro, salud, negocio.\n4. Lo que ya tiene (10 min): seguros, prestaciones, ahorro, afore.\n5. Hallazgos y siguiente paso (5 a 10 min): dos o tres hallazgos concretos y la cita para presentar la propuesta.\n\nCierre\n«Con esto preparo su propuesta. ¿La revisamos el [día] a las [hora]?» Agenda ahí mismo.\n\nAntes de irte, pide referidos aunque no haya decidido nada.", "id": "b86ad2932", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "llamada", "enfoque": "express", "titulo": "Diagnóstico express: llamada a un referido", "etiquetas": "Referidos, Express", "orden": 10, "contenido": "Objetivo: un «sí» rápido a 15 minutos, para gente ocupada.\n\n«Buenas tardes, ¿[Nombre]? Soy [Tu nombre], de [Empresa]. [Referidor] me compartió sus datos.\n\nLe llamo para ofrecerle algo muy breve: un diagnóstico express de 15 minutos por videollamada. Le hago cinco preguntas y, al final, le digo con un semáforo cómo está en protección, gastos médicos, ahorro y retiro. Sin documentos y sin compromiso.\n\n¿Le queda mejor hoy a las 7 de la noche o mañana a las 8 de la mañana?»\n\nConsejo: ofrece horarios fuera de oficina. Al express le dicen que sí quienes nunca tienen una hora libre.", "id": "bdd3a2edd", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "llamada", "enfoque": "express", "titulo": "Diagnóstico express: llamada en frío", "etiquetas": "Frío, Express", "orden": 20, "contenido": "Objetivo: despertar curiosidad con tres preguntas que casi nadie sabe responder.\n\n«Buenas tardes, ¿[Nombre]? Soy [Tu nombre], de [Empresa], aquí en [Región]. Le robo 30 segundos con tres preguntas:\n\n¿Sabe cuántos meses podría vivir su familia sin su ingreso?\n¿Sabe qué cubre su seguro de gastos médicos, si lo tiene?\n¿Sabe cuánto recibirá al mes cuando se retire?\n\n(Escucha.)\n\nSi alguna respuesta fue «no sé», le ofrezco un diagnóstico express de 15 minutos por videollamada. Al final tiene su semáforo financiero y usted decide si seguimos. ¿Hoy en la tarde o mañana temprano?»", "id": "bb16f4843", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "llamada", "enfoque": "express", "titulo": "Rescatar un «no tengo tiempo» con el express", "etiquetas": "Tiempo, Express", "orden": 30, "contenido": "Úsalo cuando el prospecto rechace la asesoría completa por falta de tiempo.\n\n«Le entiendo perfecto, [Nombre]. Por eso le propongo la versión corta: 15 minutos, por videollamada o por teléfono, a la hora que usted elija, aunque sea a las 7 de la mañana o a las 9 de la noche.\n\nLe hago cinco preguntas y le doy su semáforo. Si todo está en verde, se lo digo y lo felicito. ¿Qué hora le acomoda?»", "id": "bd57d37c0", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "enfoque": "express", "titulo": "Invitación al diagnóstico express por WhatsApp", "etiquetas": "WhatsApp, Express", "orden": 10, "contenido": "Hola, [Nombre]. Soy [Tu nombre], de [Empresa]. 👋\n\n¿Tienes 15 minutos esta semana? Hago un diagnóstico financiero express por videollamada. Son cinco preguntas, y al final te digo con un semáforo 🟢🟡🔴 cómo estás en:\n• Protección de tu ingreso\n• Gastos médicos\n• Ahorro para emergencias\n• Retiro\n\nSin documentos y sin compromiso. ¿Te acomoda el [día] a las [hora] o el [día] a las [hora]?", "id": "b1067d57b", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "enfoque": "express", "titulo": "Publicación en estados o redes: semáforo financiero", "etiquetas": "Redes sociales, Estados, Express", "orden": 20, "contenido": "🔎 ¿Cómo están tus finanzas en semáforo? 🟢🟡🔴\n\nEsta semana abro 10 espacios para un diagnóstico financiero express de 15 minutos por videollamada. En cinco preguntas sabrás cómo estás en protección, gastos médicos, ahorro y retiro.\n\nEs gratis y sin compromiso. Responde «SEMÁFORO» y te mando horarios.\n\n[Tu nombre] · [Empresa]\n\nConsejo: a quien responda, escríbele en menos de una hora. El interés se enfría rápido.", "id": "bd66c6677", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "enfoque": "express", "titulo": "Resultado del diagnóstico express", "etiquetas": "WhatsApp, Seguimiento, Express", "orden": 30, "contenido": "Envíalo justo después de la sesión, con su resultado.\n\nGracias por tu tiempo hoy, [Nombre]. 🙌 Este es tu semáforo:\n\n🟢 [lo que está bien]\n🟡 [lo que conviene revisar]\n🔴 [lo urgente]\n\nComo platicamos, el siguiente paso es la asesoría completa para armar tu plan. Quedamos el [día] a las [hora]. ¡Nos vemos!", "id": "bf151ded5", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "guia", "enfoque": "express", "titulo": "Guion del diagnóstico express (15 minutos)", "etiquetas": "Método, Express", "orden": 10, "contenido": "Encuadre (minuto 0 a 2)\n«Le haré cinco preguntas. Al final le doy su semáforo y usted decide si seguimos.»\n\nLas cinco preguntas\n1. Protección: «Si mañana no pudiera trabajar, ¿cuántos meses podría su familia mantener su nivel de vida?»\n🟢 12 meses o más, o un seguro de vida suficiente · 🟡 de 3 a 11 meses · 🔴 menos de 3\n\n2. Gastos médicos: «¿Tiene seguro de gastos médicos propio? ¿Conoce su suma asegurada y su deducible?»\n🟢 Sí, propio y lo conoce · 🟡 Solo el del trabajo · 🔴 Ninguno\n\n3. Emergencias: «¿Tiene ahorrados al menos 3 meses de gastos?»\n🟢 Sí · 🟡 Algo, menos de 3 meses · 🔴 Nada\n\n4. Retiro: «¿Sabe cuánto recibiría al mes al retirarse?»\n🟢 Sí, y tiene un plan adicional · 🟡 Solo cuenta con la afore · 🔴 No lo sabe\n\n5. Metas: «¿Qué meta importante tiene en los próximos 5 años: educación, casa, negocio? ¿Ya tiene un plan para ella?»\n🟢 Meta con plan · 🟡 Meta sin plan · 🔴 Sin meta clara\n\nSemáforo y cierre (minuto 12 a 15)\n«Tiene [número] puntos en rojo y [número] en amarillo. Eso se resuelve armando un plan en una asesoría de 45 minutos. ¿La agendamos el [día] a las [hora]?»\n\nRegla: en el express no se cotiza. Su único objetivo es la siguiente cita.", "id": "b6bba3e9f", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "enfoque": "express", "titulo": "«¿Y en 15 minutos qué me vas a decir?»", "etiquetas": "Express, Escepticismo", "orden": 10, "contenido": "Respuesta:\n«Buena pregunta. En 15 minutos no le voy a resolver todo, pero sí le voy a decir dónde está parado: qué tiene bien, qué está en riesgo y qué es urgente. Con eso usted decide si vale la pena profundizar.»\n\nCierre: «¿Lo hacemos hoy a las 7 o mañana a las 8?»", "id": "b7fb74924", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "enfoque": "express", "titulo": "«Hazme las preguntas ahorita por teléfono»", "etiquetas": "Express, Evasión", "orden": 20, "contenido": "Qué hay detrás: interés, pero también ganas de terminar rápido.\n\nRespuesta:\n«¡Con gusto! Empecemos con la más importante: si mañana no pudiera trabajar, ¿cuántos meses podría su familia mantener su nivel de vida?\n\n(Escucha.)\n\nLas otras cuatro las vemos con calma por videollamada, porque le comparto su semáforo en pantalla. ¿Hoy a las 7 o mañana a las 8?»", "id": "b022c7df5", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "llamada", "enfoque": "envivo", "titulo": "La propuesta audaz: ejercicio financiero en vivo", "etiquetas": "En vivo, Cita inicial", "orden": 10, "contenido": "Úsala con prospectos que ya te conocen o que mostraron interés. Dila con seguridad: lo que la hace distinta es que el prospecto ve resultados en la misma sesión.\n\n«[Nombre], le propongo algo diferente. En lugar de platicar en teoría, hagamos un ejercicio en vivo con su presupuesto real.\n\nEn 30 minutos, en pantalla, le muestro cómo se vería su dinero resolviendo cuatro cosas: su protección, su ahorro, su inversión y sus gastos médicos.\n\nUsted me dice cuánto podría destinar al mes, aunque sea un rango, y en ese momento le armo dos o tres combinaciones: desde protección pura hasta planes híbridos y flexibles que ahorran e invierten al mismo tiempo, más un gasto médico a su medida.\n\nSi no le gusta lo que ve, ahí lo dejamos. ¿Se anima? ¿El martes a las 7 o el sábado a las 10?»", "id": "bc7a2a2e7", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "llamada", "enfoque": "envivo", "titulo": "Ejercicio en vivo para parejas y familias", "etiquetas": "En vivo, Familias", "orden": 20, "contenido": "«[Nombre], le propongo que se sienten los dos conmigo 30 minutos con su presupuesto familiar.\n\nEn pantalla, y con los números que ustedes decidan, vemos cómo proteger a los niños, la educación, el retiro de ambos y los gastos médicos de toda la familia.\n\nSalen con dos o tres opciones claras y deciden juntos, sin prisa. ¿Cuándo pueden los dos, entre semana en la noche o el sábado en la mañana?»\n\nConsejo: con parejas, pregunta a cada uno qué le preocupa más. Muchas veces la decisión la inclina quien no habló en la primera llamada.", "id": "b554c8c42", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "llamada", "enfoque": "envivo", "titulo": "Ejercicio en vivo para independientes y profesionistas", "etiquetas": "En vivo, Independientes, Sin prestaciones", "orden": 30, "contenido": "«[Nombre], usted que trabaja por su cuenta no tiene prestaciones de empresa: nadie le paga incapacidad, gastos médicos ni aguinaldo.\n\nLe propongo un ejercicio en vivo de 30 minutos. Con su ingreso promedio armamos su propio paquete de prestaciones: protección de su ingreso, gastos médicos, ahorro para emergencias y un plan de retiro que, cuando la ley lo permite, también le da beneficio fiscal.\n\nLo vemos en pantalla y usted elige. ¿Le queda el jueves a las 8 de la mañana o el viernes a la 1?»", "id": "bc09b82a0", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "llamada", "enfoque": "envivo", "titulo": "Ejercicio en vivo para dueños de negocio", "etiquetas": "En vivo, Empresarios", "orden": 40, "contenido": "«[Nombre], sé que usted decide con números, así que le propongo verlos en vivo.\n\nCon lo que usted decida destinar al mes, en 30 minutos le muestro tres combinaciones para proteger su ingreso personal, la continuidad de su negocio y su retiro, y cómo aprovechar los beneficios fiscales cuando apliquen. Eso último lo confirma con su contador.\n\nNada de presentaciones largas: su presupuesto, sus opciones y su decisión. ¿Martes o jueves, en su oficina o por videollamada?»", "id": "baff69cb3", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "enfoque": "envivo", "titulo": "Invitación al ejercicio en vivo por WhatsApp", "etiquetas": "WhatsApp, En vivo", "orden": 10, "contenido": "Hola, [Nombre]. Te propongo un reto de 30 minutos. 💡\n\nTú me dices cuánto podrías destinar al mes (aunque sea un rango) y en vivo, en pantalla, te muestro tres formas de usarlo para:\n🛡️ Proteger tu ingreso y a tu familia\n🏥 Tener un gasto médico a tu medida\n💰 Ahorrar para tus metas\n📈 Invertir para tu retiro con planes flexibles\n\nSin letras chiquitas y sin compromiso. ¿El [día] a las [hora] o el [día] a las [hora]?", "id": "b4a948bd8", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "mensaje", "enfoque": "envivo", "titulo": "Qué tener a la mano para el ejercicio en vivo", "etiquetas": "WhatsApp, Confirmación, En vivo", "orden": 20, "contenido": "¡Listo, [Nombre]! Para aprovechar nuestro ejercicio del [día] a las [hora], ten a la mano estos datos (aproximados está bien):\n\n1. Tu ingreso mensual\n2. Tus gastos fijos: renta o hipoteca, escuelas, servicios\n3. Tus deudas y sus pagos mensuales\n4. Los seguros que ya tengas\n5. Cuánto te gustaría destinar al mes a tu plan (un rango)\n\nNo necesitas estados de cuenta ni contraseñas. 🔒 Todo se queda entre nosotros.", "id": "bc075607d", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "guia", "enfoque": "envivo", "titulo": "Cómo conducir el ejercicio en vivo (30 a 40 minutos)", "etiquetas": "Método, En vivo", "orden": 10, "contenido": "Herramientas: una hoja de cálculo sencilla o el cotizador de tu aseguradora, en pantalla compartida.\n\n1. Encuadre (3 min)\n«Vamos a trabajar con sus números. Las cifras de hoy son ilustrativas; si algo le gusta, después le doy la cotización formal.»\n\n2. Su presupuesto en una línea (7 min)\nIngreso − gastos fijos − deudas = lo que le queda libre. Pregunta: «De lo que le queda, ¿cuánto quiere poner a trabajar para usted cada mes?» Anota el rango.\n\n3. Los cuatro frentes (10 min)\n• Protección: cuánto necesitaría su familia si él o ella falta, o si no puede trabajar.\n• Gastos médicos a la medida: elige deducible, coaseguro, suma asegurada y red de hospitales según su presupuesto.\n• Ahorro: una meta con fecha (educación, enganche, viaje).\n• Inversión y retiro: plan de retiro, con beneficio fiscal cuando aplique, o plan de inversión flexible.\n\n4. Tres combinaciones (10 min)\nArma en pantalla A «Protección primero», B «Equilibrio» y C «Patrimonio» dentro de su rango. Ver la guía «Ejemplo ilustrativo: tres combinaciones».\n\n5. Decisión y siguiente paso (5 min)\n«¿Con cuál se siente más tranquilo?» Ajusta en vivo lo que pida. Cierra con la cotización formal y la fecha para firmar la solicitud.", "id": "b42e2512d", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "guia", "enfoque": "envivo", "titulo": "Ejemplo ilustrativo: tres combinaciones con $5,000 al mes", "etiquetas": "En vivo, Presupuesto", "orden": 20, "contenido": "Cifras ilustrativas para practicar la presentación. Con cada prospecto usa cotizaciones reales.\n\nPresupuesto mensual del prospecto: $5,000\n\nA · Protección primero (para quien tiene dependientes y poca protección)\n• Gastos médicos a la medida: 45% → $2,250\n• Protección de vida e ingreso (temporal): 35% → $1,750\n• Ahorro para emergencias: 20% → $1,000\nCómo explicarla: «Si algo pasa mañana, su familia y su salud quedan cubiertas desde el primer mes.»\n\nB · Equilibrio (la más elegida)\n• Gastos médicos a la medida: 35% → $1,750\n• Protección temporal: 20% → $1,000\n• Plan híbrido de ahorro e inversión con protección: 45% → $2,250\nCómo explicarla: «Queda protegido y, al mismo tiempo, construye un fondo que crece.»\n\nC · Patrimonio (para quien ya tiene la protección básica resuelta)\n• Gastos médicos a la medida: 25% → $1,250\n• Protección temporal: 15% → $750\n• Plan de retiro o inversión flexible: 60% → $3,000\nCómo explicarla: «La mayor parte de su dinero trabaja para su retiro, sin dejar de estar protegido.»\n\nPregunta de cierre: «¿Con cuál se siente más tranquilo?» Si duda entre dos, ofrece una mezcla.", "id": "b546bafbc", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "guia", "enfoque": "envivo", "titulo": "Planes híbridos y flexibles: cómo explicarlos en una frase", "etiquetas": "En vivo, Productos", "orden": 30, "contenido": "• Protección pura (temporal): «Mucha protección por poco dinero, durante los años en que más la necesita.»\n• Ahorro con protección (dotal): «Ahorra para una meta con fecha; si algo le pasa, la meta se cumple de todos modos.»\n• Inversión con protección (planes flexibles): «Su dinero se invierte, puede aportar más o menos según su mes y además lleva protección.»\n• Retiro con beneficio fiscal: «Ahorra para su retiro y, cuando la ley lo permite, deduce sus aportaciones.»\n• Gastos médicos a la medida: «Usted elige deducible, coaseguro, suma asegurada y hospitales según lo que quiere pagar.»\n\nRegla: no prometas rendimientos. Habla de escenarios y de lo que el contrato garantiza.", "id": "bf68d25f2", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "enfoque": "envivo", "titulo": "«Mis finanzas son privadas» o «No te voy a enseñar mi presupuesto»", "etiquetas": "En vivo, Confianza", "orden": 10, "contenido": "Qué hay detrás: cuidado legítimo de su información.\n\nRespuesta:\n«Tiene toda la razón en cuidarlas. No necesito estados de cuenta ni contraseñas: trabajamos con rangos que usted me dice, y la información se queda entre nosotros. Lo importante es que vea las opciones con sus números, no con los de un folleto.»\n\nCierre: «¿Lo hacemos con rangos el jueves a las 7?»", "id": "b6f01be90", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "enfoque": "envivo", "titulo": "«Eso suena a que me vas a vender en vivo»", "etiquetas": "En vivo, Desconfianza", "orden": 20, "contenido": "Respuesta:\n«Le voy a mostrar opciones en vivo, pero la decisión es suya y puede ser otro día. Si al final no le convence ninguna, ahí lo dejamos y usted se queda con su ejercicio hecho: sabrá cuánto le queda libre cada mes y en qué conviene usarlo.»", "id": "be8b89143", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "enfoque": "envivo", "titulo": "«No sé bien cuánto gano o cuánto gasto»", "etiquetas": "En vivo, Presupuesto", "orden": 30, "contenido": "Respuesta:\n«Es lo más común, y justo eso resolvemos en el ejercicio. Con números aproximados basta; al terminar, usted va a saber cuánto le queda libre cada mes. Ese dato, por sí solo, ya vale los 30 minutos.»", "id": "ba1c3affe", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "enfoque": "envivo", "titulo": "«¿Y si no me alcanza para nada?»", "etiquetas": "En vivo, Precio", "orden": 40, "contenido": "Respuesta:\n«Entonces empezamos por lo más importante con lo que sí alcance. Un plan pequeño hoy vale más que uno perfecto que nunca empieza. Y si el ejercicio muestra que primero conviene ordenar alguna deuda, se lo diré con honestidad.»\n\nConsejo: en el ejercicio, muestra siempre una opción mínima que quepa en cualquier presupuesto.", "id": "b9d313835", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "enfoque": "envivo", "titulo": "«Los seguros con inversión no convienen; prefiero invertir aparte»", "etiquetas": "En vivo, Inversión", "orden": 50, "contenido": "Respuesta:\n«Puede ser una buena estrategia, y lo comparamos en el ejercicio lado a lado: inversión por separado más protección pura, contra un plan híbrido. Usted ve los números, los costos y las garantías de cada camino, y decide.»\n\nRegla: compara con honestidad. Si para ese prospecto conviene separar, recomiéndalo así; ganarás su confianza y sus referidos.", "id": "b05e2f827", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "enfoque": "envivo", "titulo": "«Los gastos médicos son carísimos»", "etiquetas": "Gastos médicos, Precio", "orden": 60, "contenido": "Respuesta:\n«Depende de cómo se armen. En el ejercicio movemos el deducible, el coaseguro y la red de hospitales para que vea cómo cambia el costo, y elegimos el equilibrio que le acomode. Muchas personas pagan de más por coberturas que no necesitan, o de menos por no saber elegir.»", "id": "b3ef39ff9", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "objecion", "enfoque": "envivo", "titulo": "«Tengo IMSS o ISSSTE, con eso me basta»", "etiquetas": "Gastos médicos, Seguridad social", "orden": 70, "contenido": "Respuesta:\n«Qué bueno que cuenta con eso; es una base importante. Lo que revisamos es el tiempo de espera, poder elegir hospital y médico, y qué pasa con su ingreso mientras se recupera. En el ejercicio vemos si le conviene complementarlo y cuánto costaría.»", "id": "b1de6bff3", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "tip", "enfoque": "envivo", "titulo": "Reglas de oro del ejercicio en vivo", "etiquetas": "Ética, Cumplimiento, En vivo", "orden": 10, "contenido": "• Di en voz alta que las cifras son ilustrativas hasta cotizar formalmente.\n• No prometas rendimientos ni compares con otros instrumentos sin explicar sus riesgos.\n• No pidas contraseñas, estados de cuenta ni datos bancarios durante la sesión.\n• Comparte tu aviso de privacidad antes de capturar datos personales.\n• Respeta el presupuesto que te dio. Si no alcanza para todo, prioricen juntos.\n• Si el prospecto se incomoda con algún número, trabaja con rangos.\n• Recomienda lo que necesita, no lo que paga mejor comisión. Es lo que te dará referidos.", "id": "b269aae12", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "tip", "enfoque": "general", "titulo": "Cómo elegir el enfoque correcto", "etiquetas": "Método, Enfoques", "orden": 5, "contenido": "Asesoría completa (30 a 45 min)\nPara referidos cálidos, clientes actuales y conocidos que confían en ti. Es la cita con más probabilidad de terminar en una propuesta.\n\nDiagnóstico express (15 min)\nPara prospectos fríos, gente ocupada o quien dice «no tengo tiempo». Su objetivo no es vender: es ganar la asesoría completa.\n\nEjercicio en vivo (30 a 40 min)\nPara prospectos que ya mostraron interés, que deciden con números o que «ya lo están pensando». Es la propuesta más audaz: el prospecto ve su plan en la misma sesión.\n\nLa escalera: express → asesoría completa → propuesta. El ejercicio en vivo puede saltarse escalones cuando el prospecto está listo.", "id": "bf5af18fb", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "tip", "enfoque": "general", "titulo": "Cambiar de enfoque durante la llamada", "etiquetas": "Método, Enfoques", "orden": 6, "contenido": "• Si rechaza la asesoría completa por tiempo, ofrece el diagnóstico express: «Le propongo la versión corta, 15 minutos.»\n• Si en el express ves mucho interés y números claros, propone el ejercicio en vivo: «¿Le gustaría ver en pantalla cómo se resolvería con su presupuesto?»\n• Si en el ejercicio en vivo el prospecto pide pensarlo, agenda la asesoría completa para revisar la propuesta formal con quien decide.\n\nRegla: nunca cuelgues sin una cita o una fecha exacta para volver a llamar.", "id": "b0054bfd4", "actualizado": "2026-12-11T00:00:00Z"}, {"categoria": "tip", "enfoque": "general", "titulo": "La Hora de Fuerza: antes, durante y después", "etiquetas": "Hora de Fuerza, Hábitos", "orden": 7, "contenido": "Antes\n• Llega con tu lista: al menos 40 nombres con teléfono, ordenados por enfoque.\n• Ten abiertos esta página y tu agenda de la semana siguiente.\n\nDurante\n• Trabaja en bloques de 25 minutos de llamadas, sin distracciones, con 5 de descanso.\n• Agenda para la semana siguiente y ofrece siempre dos opciones de día y hora.\n• Registra cada resultado al momento.\n\nDespués\n• Envía la confirmación por WhatsApp a cada cita agendada ese mismo día.\n• Programa el recordatorio para el día anterior a cada cita.\n• Cuenta tus citas: iniciales y de cierre. Lo que se mide, mejora.", "id": "b8ca8ea24", "actualizado": "2026-12-11T00:00:00Z"}]}</script>
+<script>
+{
+/* ============================================================
+   RECURSOS HORA DE FUERZA
+   Página de consulta. Solo el administrador edita: entra con su PIN
+   (enlace «Administrar» al pie), edita y publica. Publicar genera un
+   index.html nuevo con el contenido dentro, que se sube a GitHub
+   (descargándolo o directo con un token de GitHub).
+   ============================================================ */
+const ORIGINAL = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const PUBLICADO = JSON.parse(document.getElementById('datos-recursos').textContent);
+const LS = { borrador: 'rhf-borrador', perso: 'rhf-perso', token: 'rhf-gh-token', vista: 'rhf-vista' };
+const ENFOQUES = {
+  completa: { nombre: 'Asesoría completa', dur: '30 a 45 min', nivel: 'Clásico', c: 'var(--c-completa)', desc: 'Para referidos, clientes y conocidos. Sale con un plan y la cita de propuesta.' },
+  express:  { nombre: 'Diagnóstico express', dur: '15 min', nivel: 'Ágil', c: 'var(--c-express)', desc: 'Para gente ocupada o prospectos fríos. Cinco preguntas y un semáforo.' },
+  envivo:   { nombre: 'Ejercicio en vivo', dur: '30 a 40 min', nivel: 'Audaz', c: 'var(--c-envivo)', desc: 'Con su presupuesto, en pantalla: protección, ahorro, inversión, planes híbridos y gastos médicos a la medida.' },
+  general:  { nombre: 'Para todos', dur: '', nivel: '', c: 'var(--c-general)', desc: '' },
+};
+const CATS = {
+  llamada: { nombre: 'Llamadas', ico: '☎' }, mensaje: { nombre: 'Mensajes', ico: '✉' }, objecion: { nombre: 'Objeciones', ico: '⇄' },
+  guia: { nombre: 'Guías de sesión', ico: '▤' }, tip: { nombre: 'Buenas prácticas', ico: '★' },
+};
+const CAMPOS = [
+  { k: 'Nombre', id: 'nombre', lbl: 'Nombre del prospecto', ph: 'Ej. Laura' },
+  { k: 'Tu nombre', id: 'yo', lbl: 'Tu nombre', ph: 'Ej. Carlos Pérez' },
+  { k: 'Empresa', id: 'empresa', lbl: 'Tu despacho o agencia', ph: 'Ej. Seguros del Centro' },
+  { k: 'Referidor', id: 'ref', lbl: 'Quién lo refirió', ph: 'Ej. Ana Gómez' },
+  { k: 'Región', id: 'region', lbl: 'Tu ciudad o zona', ph: 'Ej. Querétaro' },
+];
+
+const leer = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const guardar = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const ses = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} } };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const uid = () => Math.random().toString(36).slice(2, 10);
+const clon = o => JSON.parse(JSON.stringify(o));
+const $ = s => document.querySelector(s);
+
+const S = {
+  admin: ses.get('rhf-admin') === '1',
+  datos: PUBLICADO,
+  enfoque: (leer(LS.vista, {}).enfoque) || 'todos',
+  cat: (leer(LS.vista, {}).cat) || 'todas',
+  q: '',
+  abiertos: new Set(),
+  perso: leer(LS.perso, {}),
+};
+PUBLICADO.recursos.forEach(r => { if (!r.id) r.id = uid(); });
+if (S.admin) { const b = leer(LS.borrador, null); if (b && b.datos) S.datos = b.datos; }
+
+/* ---------- texto personalizado ---------- */
+function valorDe(k) {
+  const c = CAMPOS.find(x => x.k === k); if (!c) return '';
+  return (S.perso[c.id] || (k === 'Empresa' ? S.datos.sitio.empresa_default : '') || '').trim();
+}
+function textoHTML(t) {
+  let h = esc(t).replace(/\[([^\]\n]{1,40})\]/g, (m, k) => { const v = valorDe(k); return v ? '<mark class="ok">' + esc(v) + '</mark>' : '<mark class="falta">[' + k + ']</mark>'; });
+  let dentro = false;   // dentro de una cita «…» que abarca varias líneas: no hay rótulos
+  return h.split('\n').map(linea => {
+    const out = dentro ? linea : linea.replace(/^([A-ZÁÉÍÓÚÑ¿][^:«»<]{1,34}):(?=\s|$)/, (m, l) => l.trim().split(/\s+/).length <= 4 ? '<b>' + l + ':</b>' : m);
+    for (const ch of linea) { if (ch === '«') dentro = true; if (ch === '»') dentro = false; }
+    return out;
+  }).join('\n');
+}
+const textoPlano = t => t.replace(/\[([^\]\n]{1,40})\]/g, (m, k) => valorDe(k) || m);
+
+/* ---------- filtros ---------- */
+function visibles() {
+  const q = norm(S.q).split(/\s+/).filter(Boolean);
+  return S.datos.recursos.filter(r =>
+    (S.enfoque === 'todos' || r.enfoque === S.enfoque || r.enfoque === 'general') &&
+    (S.cat === 'todas' || r.categoria === S.cat) &&
+    (!q.length || q.every(p => norm(r.titulo + ' ' + r.etiquetas + ' ' + r.contenido + ' ' + (ENFOQUES[r.enfoque] || {}).nombre).includes(p)))
+  ).sort((a, b) => Object.keys(CATS).indexOf(a.categoria) - Object.keys(CATS).indexOf(b.categoria) ||
+    (a.enfoque === 'general') - (b.enfoque === 'general') || (a.orden || 0) - (b.orden || 0) || a.titulo.localeCompare(b.titulo));
+}
+
+/* ---------- pintar ---------- */
+const icoBuscar = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+const icoFoco = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#FFC531"/><circle cx="32" cy="27" r="14" fill="#0F1F3D"/><path d="M25.5 28q6.5 6.5 13 0" stroke="#FFC531" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="27" cy="23" r="1.8" fill="#FFC531"/><circle cx="37" cy="23" r="1.8" fill="#FFC531"/><rect x="25" y="43" width="14" height="8" rx="3" fill="#0F1F3D"/></svg>';
+
+function pintar() {
+  const D = S.datos, st = D.sitio;
+  document.title = st.nombre;
+  const base = S.datos.recursos.filter(r => S.cat === 'todas' || r.categoria === S.cat);
+  const nEnf = k => k === 'todos' ? base.length : base.filter(r => r.enfoque === k || r.enfoque === 'general').length;
+  const lista = visibles();
+  const pend = S.admin ? cambiosPendientes() : 0;
+
+  let h = '';
+  if (S.admin) h += `<div class="adminbar"><div class="wrap"><span><b>Modo administrador</b> · <span class="pend">${pend ? pend + (pend === 1 ? ' cambio sin publicar' : ' cambios sin publicar') : 'Todo publicado'}</span></span>
+    <span class="acc"><button class="btn sm" data-a="nuevo">+ Nuevo recurso</button><button class="btn sm" data-a="ajustes">Ajustes</button><button class="btn sm pri" data-a="publicar"${pend ? '' : ''}>Publicar</button><button class="btn sm" data-a="salir">Salir</button></span></div></div>`;
+  h += `<header class="top"><div class="wrap"><div class="marca">${st.logo ? `<img src="${esc(st.logo)}" alt="">` : icoFoco}<div><b>${esc(st.marca)}</b>${st.autor ? `<small>${esc(st.autor)}</small>` : ''}</div></div>
+    <label class="buscar">${icoBuscar}<input id="q" type="search" placeholder="Buscar guion, objeción o palabra…" value="${esc(S.q)}" aria-label="Buscar en los recursos"></label></div></header>`;
+  h += `<section class="hero"><div class="wrap"><h1>${esc(st.nombre)}</h1><p class="sub">${esc(st.subtitulo)}</p>
+    <div class="enfoques" role="group" aria-label="Enfoque">
+    ${['todos', 'completa', 'express', 'envivo'].map(k => {
+      const e = k === 'todos' ? { nombre: 'Todos los recursos', dur: '', nivel: 'Ver todo', c: 'var(--navy)', desc: 'Llamadas, mensajes, objeciones y guías de los tres enfoques.' } : ENFOQUES[k];
+      return `<button class="enf${S.enfoque === k ? ' on' : ''}" style="--c:${e.c}" data-enf="${k}" aria-pressed="${S.enfoque === k}"><span class="fila"><b>${e.nombre}</b><span class="nivel">${e.nivel}</span></span>${e.dur ? `<span class="dur">${e.dur}</span>` : ''}<p>${e.desc}</p><span class="n">${nEnf(k)} recursos</span></button>`;
+    }).join('')}</div></div></section>`;
+  h += `<main class="wrap">
+    <details class="perso"${Object.values(S.perso).some(Boolean) || window.innerWidth < 600 ? '' : ' open'}><summary>Personaliza los guiones <span>Los datos se llenan solos en cada texto y se guardan solo en este navegador.</span></summary>
+      <div class="campos">${CAMPOS.map(c => `<label class="campo">${c.lbl}<input data-perso="${c.id}" value="${esc(S.perso[c.id] || '')}" placeholder="${esc(c.k === 'Empresa' && st.empresa_default ? st.empresa_default : c.ph)}"></label>`).join('')}</div></details>
+    <div class="barra-cat"><div class="tabs" role="tablist">
+      ${[['todas', 'Todo']].concat(Object.entries(CATS).map(([k, v]) => [k, v.nombre])).map(([k, n]) => {
+        const c = S.datos.recursos.filter(r => (S.enfoque === 'todos' || r.enfoque === S.enfoque || r.enfoque === 'general') && (k === 'todas' || r.categoria === k)).length;
+        return `<button class="tab${S.cat === k ? ' on' : ''}" role="tab" aria-selected="${S.cat === k}" data-cat="${k}">${n}<span>${c}</span></button>`;
+      }).join('')}</div>
+      <div class="acc"><button class="btn sm" data-a="todo">${lista.length && lista.every(r => S.abiertos.has(r.id)) ? 'Cerrar todo' : 'Abrir todo'}</button><button class="btn sm" data-a="imprimir">Imprimir</button></div></div>
+    <p class="resumen">${lista.length} ${lista.length === 1 ? 'recurso' : 'recursos'}${S.enfoque !== 'todos' ? ' de «' + ENFOQUES[S.enfoque].nombre + '», más los que sirven para todos' : ''}${S.q ? ' con «' + esc(S.q) + '»' : ''}.</p>
+    <div class="lista">${lista.length ? pintarLista(lista) : `<div class="vacio">No hay recursos con esos filtros. Prueba con otra palabra o elige «Todos los recursos».</div>`}</div>
+  </main>
+  <footer class="pie"><div class="wrap"><span>${esc(st.marca)}${st.autor ? ' ' + esc(st.autor) : ''}${st.contacto ? ' · ' + esc(st.contacto) : ''}</span><span>${S.admin ? 'Versión publicada: ' + (PUBLICADO.version || 1) : `<button data-a="entrar">Administrar</button>`}</span></div></footer>`;
+  $('#app').innerHTML = h;
+}
+
+function pintarLista(lista) {
+  let h = '', ultima = '';
+  lista.forEach(r => {
+    if (S.cat === 'todas' && r.categoria !== ultima) { h += `<h2 class="grupo">${CATS[r.categoria].nombre}</h2>`; ultima = r.categoria; }
+    const e = ENFOQUES[r.enfoque] || ENFOQUES.general, abierto = S.abiertos.has(r.id);
+    const previa = r.contenido.split('\n').find(l => l.trim() && !/^(Objetivo|Qué hay detrás|Úsal)/.test(l)) || '';
+    h += `<article class="rec${abierto ? ' abierto' : ''}" style="--c:${e.c}" id="r-${esc(r.id)}">
+      <button class="cab" data-abrir="${esc(r.id)}" aria-expanded="${abierto}"><span class="ico" aria-hidden="true">${CATS[r.categoria].ico}</span>
+        <span class="tt"><h3>${esc(r.titulo)}</h3><span class="meta"><span class="chip enf-c">${e.nombre}</span>${String(r.etiquetas || '').split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="chip">${esc(t)}</span>`).join('')}</span>
+        <span class="previa">${esc(previa.replace(/[«»]/g, ''))}</span></span>
+        <svg class="flecha" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="cuerpo"><div class="texto">${textoHTML(r.contenido)}</div>
+        <div class="acciones"><button class="btn sm sol" data-copiar="${esc(r.id)}">Copiar texto</button>${S.admin ? `<button class="btn sm" data-editar="${esc(r.id)}">Editar</button><button class="btn sm peligro" data-borrar="${esc(r.id)}">Eliminar</button>` : ''}</div></div>
+    </article>`;
+  });
+  return h;
+}
+
+function toast(t) {
+  document.querySelectorAll('.toast').forEach(x => x.remove());
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d);
+  setTimeout(() => d.remove(), 3200);
+}
+function modal(html) {
+  cerrarModal();
+  const v = document.createElement('div'); v.className = 'velo'; v.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(v);
+  const f = v.querySelector('input,select,textarea'); if (f) f.focus();
+  return v;
+}
+function cerrarModal() { document.querySelectorAll('.velo').forEach(x => x.remove()); }
+
+/* ---------- administración: PIN ---------- */
+async function hash(txt) {
+  if (window.crypto && crypto.subtle) {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  throw new Error('Este navegador no permite verificar el PIN. Abre la página en Chrome o Edge.');
+}
+function entrar() {
+  const nuevo = !(S.datos.admin && S.datos.admin.hash);
+  modal(`<header><h2>${nuevo ? 'Crea tu PIN de administrador' : 'Entrar como administrador'}</h2><button class="x" data-a="cerrar" aria-label="Cerrar">×</button></header>
+    <form class="cont" id="f-pin">
+      ${nuevo ? `<p class="nota">Este sitio aún no tiene PIN. Para crearlo, comprueba que eres el dueño con tu token de GitHub (permiso de escritura en <b>${esc((S.datos.github || {}).owner)}/${esc((S.datos.github || {}).repo)}</b>). Después crea un PIN de 6 dígitos o más; quedará guardado al publicar.</p>
+      <label class="campo">Token de GitHub<input name="token" type="password" autocomplete="off" required value="${esc(leer(LS.token, ''))}"></label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="recordar" checked> Recordar el token en este navegador</label>` : ''}
+      <label class="campo">PIN<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" required minlength="6"></label>
+      ${nuevo ? '<label class="campo">Repite el PIN<input name="pin2" type="password" inputmode="numeric" required minlength="6"></label>' : ''}
+      <p class="err" id="e-pin"></p>
+      <div class="pie-m" style="padding:0"><button class="btn" type="button" data-a="cerrar">Cancelar</button><button class="btn pri" type="submit">${nuevo ? 'Crear y entrar' : 'Entrar'}</button></div>
+    </form>`);
+}
+async function validarPin(f) {
+  try { await validarPin2(f); } catch (err) { $('#e-pin').textContent = err.message; }
+}
+async function validarPin2(f) {
+  const pin = f.pin.value.trim(), e = $('#e-pin');
+  const bloqueo = Number(ses.get('rhf-bloqueo') || 0);
+  if (Date.now() < bloqueo) { e.textContent = 'Demasiados intentos. Espera un minuto.'; return; }
+  if (!/^\d{6,}$/.test(pin)) { e.textContent = 'El PIN debe tener al menos 6 dígitos.'; return; }
+  const A = S.datos.admin || {};
+  if (!A.hash) {
+    if (pin !== f.pin2.value.trim()) { e.textContent = 'Los PIN no coinciden.'; return; }
+    const g = S.datos.github || {}, tok = f.token.value.trim();
+    e.textContent = 'Comprobando con GitHub…';
+    try {
+      const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(g.owner)}/${encodeURIComponent(g.repo)}`, { headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' } });
+      const j = r.ok ? await r.json() : {};
+      if (!r.ok || !(j.permissions && j.permissions.push)) { e.textContent = r.status === 401 ? 'El token no es válido o ya venció.' : 'Ese token no tiene permiso de escritura en el repositorio del sitio.'; return; }
+    } catch (err) { e.textContent = 'No pude conectar con GitHub. Revisa tu conexión.'; return; }
+    guardar(LS.token, f.recordar.checked ? tok : null); e.textContent = '';
+    const salt = uid() + uid();
+    iniciarBorrador(); S.datos.admin = { salt, hash: await hash(salt + pin) }; guardarBorrador();
+  } else if (await hash(A.salt + pin) !== A.hash) {
+    const n = Number(ses.get('rhf-fallos') || 0) + 1; ses.set('rhf-fallos', String(n));
+    if (n >= 5) { ses.set('rhf-bloqueo', String(Date.now() + 60000)); ses.set('rhf-fallos', '0'); }
+    e.textContent = 'PIN incorrecto.'; return;
+  }
+  ses.set('rhf-fallos', '0'); ses.set('rhf-admin', '1'); S.admin = true;
+  const b = leer(LS.borrador, null); if (b && b.datos) S.datos = b.datos;
+  cerrarModal(); pintar(); toast('Modo administrador activo.');
+}
+
+/* ---------- borrador ---------- */
+function iniciarBorrador() { if (S.datos === PUBLICADO) S.datos = clon(PUBLICADO); }
+function guardarBorrador() { guardar(LS.borrador, { base: PUBLICADO.version || 1, guardado: new Date().toISOString(), datos: S.datos }); }
+function cambiosPendientes() {
+  if (S.datos === PUBLICADO) return 0;
+  const a = new Map(PUBLICADO.recursos.map(r => [r.id, JSON.stringify(r)])), b = new Map(S.datos.recursos.map(r => [r.id, JSON.stringify(r)]));
+  let n = 0; b.forEach((v, k) => { if (a.get(k) !== v) n++; }); a.forEach((v, k) => { if (!b.has(k)) n++; });
+  if (JSON.stringify(PUBLICADO.sitio) !== JSON.stringify(S.datos.sitio)) n++;
+  if (JSON.stringify(PUBLICADO.admin) !== JSON.stringify(S.datos.admin)) n++;
+  return n;
+}
+
+/* ---------- edición de recursos ---------- */
+function editar(id) {
+  const r = id ? S.datos.recursos.find(x => x.id === id) : { categoria: S.cat !== 'todas' ? S.cat : 'llamada', enfoque: S.enfoque !== 'todos' ? S.enfoque : 'general', titulo: '', etiquetas: '', orden: 100, contenido: '' };
+  if (!r) return;
+  modal(`<header><h2>${id ? 'Editar recurso' : 'Nuevo recurso'}</h2><button class="x" data-a="cerrar" aria-label="Cerrar">×</button></header>
+    <form class="cont" id="f-rec" data-id="${esc(id || '')}">
+      <div class="grid2">
+        <label class="campo">Tipo<select name="categoria">${Object.entries(CATS).map(([k, v]) => `<option value="${k}"${r.categoria === k ? ' selected' : ''}>${v.nombre}</option>`).join('')}</select></label>
+        <label class="campo">Enfoque<select name="enfoque">${Object.entries(ENFOQUES).map(([k, v]) => `<option value="${k}"${r.enfoque === k ? ' selected' : ''}>${v.nombre}</option>`).join('')}</select></label>
+      </div>
+      <label class="campo">Título<input name="titulo" required maxlength="140" value="${esc(r.titulo)}"></label>
+      <div class="grid2">
+        <label class="campo">Etiquetas (separadas por coma)<input name="etiquetas" maxlength="160" value="${esc(r.etiquetas)}"></label>
+        <label class="campo">Orden (menor aparece primero)<input name="orden" type="number" min="0" max="9999" value="${esc(r.orden ?? 100)}"></label>
+      </div>
+      <label class="campo">Texto<textarea name="contenido" required>${esc(r.contenido)}</textarea></label>
+      <p class="nota">Se llenan solos: [Nombre], [Tu nombre], [Empresa], [Referidor] y [Región]. Cualquier otro texto entre corchetes, como [día] u [hora], queda resaltado para completarse a mano. Una línea que empieza con «Algo:» se muestra en negritas.</p>
+      <div class="pie-m" style="padding:0"><button class="btn" type="button" data-a="cerrar">Cancelar</button><button class="btn pri" type="submit">Guardar en el borrador</button></div>
+    </form>`);
+}
+function guardarRecurso(f) {
+  const o = Object.fromEntries(new FormData(f).entries());
+  o.titulo = o.titulo.trim(); o.contenido = o.contenido.replace(/\r/g, '').trim(); o.orden = Number(o.orden) || 0;
+  if (!o.titulo || !o.contenido) { toast('Falta el título o el texto.'); return; }
+  iniciarBorrador();
+  const id = f.dataset.id;
+  if (id) Object.assign(S.datos.recursos.find(x => x.id === id), o, { actualizado: new Date().toISOString() });
+  else { const n = Object.assign({ id: uid(), actualizado: new Date().toISOString() }, o); S.datos.recursos.push(n); S.abiertos.add(n.id); }
+  guardarBorrador(); cerrarModal(); pintar(); toast('Guardado en el borrador. Publica cuando termines.');
+}
+function borrar(id) {
+  const r = S.datos.recursos.find(x => x.id === id); if (!r) return;
+  modal(`<header><h2>¿Eliminar este recurso?</h2><button class="x" data-a="cerrar" aria-label="Cerrar">×</button></header>
+    <div class="cont"><p>«${esc(r.titulo)}» se quitará del borrador. Seguirá visible para todos hasta que publiques.</p></div>
+    <div class="pie-m"><button class="btn" data-a="cerrar">Cancelar</button><button class="btn peligro" data-borrar-ok="${esc(id)}">Eliminar</button></div>`);
+}
+
+/* ---------- ajustes ---------- */
+function ajustes() {
+  const st = S.datos.sitio;
+  modal(`<header><h2>Ajustes del sitio</h2><button class="x" data-a="cerrar" aria-label="Cerrar">×</button></header>
+    <form class="cont" id="f-aj">
+      <label class="campo">Nombre del sitio<input name="nombre" required value="${esc(st.nombre)}"></label>
+      <label class="campo">Subtítulo<input name="subtitulo" value="${esc(st.subtitulo)}"></label>
+      <div class="grid2"><label class="campo">Marca<input name="marca" value="${esc(st.marca)}"></label><label class="campo">Autor<input name="autor" value="${esc(st.autor)}"></label></div>
+      <div class="grid2"><label class="campo">Contacto al pie<input name="contacto" value="${esc(st.contacto)}"></label><label class="campo">Despacho por omisión en [Empresa]<input name="empresa_default" value="${esc(st.empresa_default)}" placeholder="Vacío: cada asesor escribe el suyo"></label></div>
+      <label class="campo">Logo (ruta o URL; vacío usa el foco)<input name="logo" value="${esc(st.logo || '')}" placeholder="Ej. logo.png, subido al mismo repositorio"></label>
+      <div class="caja"><h3>Cambiar PIN de administrador</h3><div class="grid2"><label class="campo">PIN nuevo<input name="pin" type="password" inputmode="numeric" minlength="6" autocomplete="new-password"></label><label class="campo">Repite el PIN<input name="pin2" type="password" inputmode="numeric" minlength="6"></label></div><p class="nota">Déjalo vacío para conservar el actual.</p></div>
+      <div class="caja"><h3>Borrador</h3><p class="nota">Si quieres empezar de nuevo, descarta los cambios sin publicar y vuelve a la versión que ven todos.</p><div><button class="btn peligro sm" type="button" data-a="descartar">Descartar cambios sin publicar</button></div></div>
+      <p class="err" id="e-aj"></p>
+      <div class="pie-m" style="padding:0"><button class="btn" type="button" data-a="cerrar">Cancelar</button><button class="btn pri" type="submit">Guardar en el borrador</button></div>
+    </form>`);
+}
+async function guardarAjustes(f) {
+  const o = Object.fromEntries(new FormData(f).entries());
+  if (o.pin || o.pin2) {
+    if (!/^\d{6,}$/.test(o.pin)) { $('#e-aj').textContent = 'El PIN debe tener al menos 6 dígitos.'; return; }
+    if (o.pin !== o.pin2) { $('#e-aj').textContent = 'Los PIN no coinciden.'; return; }
+  }
+  iniciarBorrador();
+  ['nombre', 'subtitulo', 'marca', 'autor', 'contacto', 'empresa_default', 'logo'].forEach(k => { S.datos.sitio[k] = String(o[k] || '').trim(); });
+  if (o.pin) { const salt = uid() + uid(); S.datos.admin = { salt, hash: await hash(salt + o.pin) }; }
+  guardarBorrador(); cerrarModal(); pintar(); toast('Ajustes guardados en el borrador.');
+}
+
+/* ---------- publicar ---------- */
+function htmlCon(datos, base) {
+  const json = JSON.stringify(datos).replace(/</g, '\\u003c');
+  const plantilla = base && /<script id="datos-recursos" type="application\/json">/.test(base) ? base : ORIGINAL;
+  return plantilla.replace(/(<script id="datos-recursos" type="application\/json">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
+}
+function paraPublicar() {
+  const d = clon(S.datos); d.version = (PUBLICADO.version || 1) + 1; d.publicado = new Date().toISOString(); return d;
+}
+function publicar() {
+  const g = S.datos.github || {}, n = cambiosPendientes(), tok = leer(LS.token, '');
+  modal(`<header><h2>Publicar cambios</h2><button class="x" data-a="cerrar" aria-label="Cerrar">×</button></header>
+    <div class="cont">
+      <p class="nota">${n ? `Tienes ${n} ${n === 1 ? 'cambio' : 'cambios'} sin publicar.` : 'No hay cambios nuevos; puedes volver a publicar la versión actual.'} Al publicar, el contenido queda dentro de un nuevo <b>index.html</b> y todos verán la nueva versión.</p>
+      <div class="caja"><h3>Opción 1 · Publicar directo en GitHub</h3>
+        <form id="f-gh" style="display:grid;gap:10px">
+          <div class="grid2"><label class="campo">Usuario u organización<input name="owner" required value="${esc(g.owner || 'svefectiva')}"></label><label class="campo">Repositorio<input name="repo" required value="${esc(g.repo || 'recursos-hora-de-fuerza')}"></label></div>
+          <div class="grid2"><label class="campo">Rama<input name="branch" required value="${esc(g.branch || 'main')}"></label><label class="campo">Archivo<input name="path" required value="${esc(g.path || 'index.html')}"></label></div>
+          <label class="campo">Token de GitHub (permiso «Contents: read and write» solo para este repositorio)<input name="token" type="password" autocomplete="off" value="${esc(tok)}" required></label>
+          <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="recordar"${tok ? ' checked' : ''}> Recordar el token en este navegador</label>
+          <p class="err" id="e-gh"></p>
+          <div><button class="btn pri" type="submit">Publicar en GitHub</button></div>
+        </form></div>
+      <div class="caja"><h3>Opción 2 · Descargar y subir a mano</h3>
+        <p class="nota">Descarga el archivo y en GitHub usa <b>Add file → Upload files</b> para reemplazar <b>index.html</b>.</p>
+        <div><button class="btn" data-a="descargar">Descargar index.html</button></div></div>
+    </div>`);
+}
+function aceptarPublicacion(d) {
+  Object.keys(PUBLICADO).forEach(k => delete PUBLICADO[k]); Object.assign(PUBLICADO, d);
+  S.datos = PUBLICADO; guardar(LS.borrador, null);
+}
+function descargar() {
+  const d = paraPublicar(), b = new Blob([htmlCon(d)], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'index.html'; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  aceptarPublicacion(d); cerrarModal(); pintar(); toast('Descargado. Súbelo a GitHub para que todos lo vean.');
+}
+async function publicarGitHub(f) {
+  const o = Object.fromEntries(new FormData(f).entries()), e = $('#e-gh'), btn = f.querySelector('button[type=submit]');
+  guardar(LS.token, o.recordar ? o.token : null);
+  e.textContent = ''; btn.disabled = true; btn.textContent = 'Publicando…';
+  const api = `https://api.github.com/repos/${encodeURIComponent(o.owner)}/${encodeURIComponent(o.repo)}/contents/${o.path.split('/').map(encodeURIComponent).join('/')}`;
+  const H = { Authorization: 'Bearer ' + o.token.trim(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  try {
+    let sha, actual = '';
+    const g = await fetch(api + '?ref=' + encodeURIComponent(o.branch), { headers: H });
+    if (g.status === 200) {
+      const j = await g.json(); sha = j.sha;
+      try { const b = atob(String(j.content || '').replace(/\s/g, '')); actual = new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))); } catch (err) { actual = ''; }
+    }
+    else if (g.status !== 404) throw new Error(g.status === 401 ? 'El token no es válido o ya venció.' : g.status === 403 ? 'El token no tiene permiso sobre este repositorio.' : 'GitHub respondió ' + g.status + '.');
+    const d = paraPublicar(); d.github = { owner: o.owner, repo: o.repo, branch: o.branch, path: o.path };
+    const html = htmlCon(d, actual), bytes = new TextEncoder().encode(html);
+    let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    const p = await fetch(api, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, H),
+      body: JSON.stringify({ message: 'Actualiza recursos (versión ' + d.version + ')', content: btoa(bin), branch: o.branch, sha }) });
+    if (!p.ok) { const j = await p.json().catch(() => ({})); throw new Error(p.status === 404 ? 'No encontré el repositorio o la rama. Revisa los datos.' : p.status === 409 ? 'Alguien publicó al mismo tiempo. Recarga e intenta de nuevo.' : (j.message || 'GitHub respondió ' + p.status + '.')); }
+    aceptarPublicacion(d); cerrarModal(); pintar(); toast('Publicado. GitHub Pages lo mostrará en uno o dos minutos.');
+  } catch (err) {
+    e.textContent = err.message === 'Failed to fetch' ? 'No pude conectar con GitHub. Revisa tu conexión.' : err.message;
+    btn.disabled = false; btn.textContent = 'Publicar en GitHub';
+  }
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a],[data-enf],[data-cat],[data-abrir],[data-copiar],[data-editar],[data-borrar],[data-borrar-ok]');
+  if (!t) { if (e.target.classList.contains('velo')) cerrarModal(); return; }
+  const d = t.dataset;
+  if (d.enf) { S.enfoque = d.enf; guardar(LS.vista, { enfoque: S.enfoque, cat: S.cat }); pintar(); return; }
+  if (d.cat) { S.cat = d.cat; guardar(LS.vista, { enfoque: S.enfoque, cat: S.cat }); pintar(); return; }
+  if (d.abrir) { S.abiertos.has(d.abrir) ? S.abiertos.delete(d.abrir) : S.abiertos.add(d.abrir); const el = document.getElementById('r-' + d.abrir), rr = S.datos.recursos.find(x => x.id === d.abrir); el.classList.toggle('abierto'); if (rr) el.querySelector('.texto').innerHTML = textoHTML(rr.contenido); t.setAttribute('aria-expanded', el.classList.contains('abierto')); return; }
+  if (d.copiar) {
+    const r = S.datos.recursos.find(x => x.id === d.copiar), txt = textoPlano(r.contenido);
+    const ok = () => toast('Texto copiado. Pégalo donde lo necesites.');
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(ok, () => copiarViejo(txt) ? ok() : toast('No pude copiar; selecciona el texto a mano.'));
+    else copiarViejo(txt) ? ok() : toast('No pude copiar; selecciona el texto a mano.');
+    return;
+  }
+  if (d.editar) return editar(d.editar);
+  if (d.borrar) return borrar(d.borrar);
+  if (d.borrarOk) { iniciarBorrador(); S.datos.recursos = S.datos.recursos.filter(x => x.id !== d.borrarOk); guardarBorrador(); cerrarModal(); pintar(); toast('Eliminado del borrador.'); return; }
+  switch (d.a) {
+    case 'cerrar': cerrarModal(); break;
+    case 'entrar': entrar(); break;
+    case 'salir': ses.set('rhf-admin', null); S.admin = false; S.datos = PUBLICADO; pintar(); toast('Saliste del modo administrador. Tu borrador sigue guardado.'); break;
+    case 'nuevo': editar(null); break;
+    case 'ajustes': ajustes(); break;
+    case 'publicar': publicar(); break;
+    case 'descargar': descargar(); break;
+    case 'descartar': guardar(LS.borrador, null); S.datos = PUBLICADO; cerrarModal(); pintar(); toast('Cambios descartados.'); break;
+    case 'imprimir': { const l = visibles(); l.forEach(r => S.abiertos.add(r.id)); pintar(); setTimeout(() => window.print(), 150); break; }
+    case 'todo': { const l = visibles(), todos = l.length && l.every(r => S.abiertos.has(r.id)); l.forEach(r => todos ? S.abiertos.delete(r.id) : S.abiertos.add(r.id)); pintar(); break; }
+  }
+});
+function copiarViejo(txt) {
+  const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
+}
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'f-pin') validarPin(e.target);
+  if (e.target.id === 'f-rec') guardarRecurso(e.target);
+  if (e.target.id === 'f-aj') guardarAjustes(e.target);
+  if (e.target.id === 'f-gh') publicarGitHub(e.target);
+});
+let tq;
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { clearTimeout(tq); tq = setTimeout(() => { S.q = e.target.value; const pos = e.target.selectionStart; pintar(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); }, 160); }
+  if (e.target.dataset.perso) {
+    S.perso[e.target.dataset.perso] = e.target.value; guardar(LS.perso, S.perso);
+    document.querySelectorAll('.rec.abierto').forEach(el => { const r = S.datos.recursos.find(x => 'r-' + x.id === el.id); if (r) el.querySelector('.texto').innerHTML = textoHTML(r.contenido); });
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') cerrarModal();
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
+});
+
+pintar();
+}
+</script>
+</body>
+</html>
